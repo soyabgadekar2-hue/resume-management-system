@@ -1,5 +1,11 @@
 const { body } = require('express-validator');
-const { registerUser, loginUser } = require('../services/authService');
+const {
+  registerUser,
+  loginUser,
+  requestPasswordReset,
+  verifyPasswordResetOtp,
+  resetPassword,
+} = require('../services/authService');
 const { AppError } = require('../middleware/errorMiddleware');
 
 const registerValidationRules = [
@@ -39,6 +45,48 @@ const login = async (req, res, next) => {
   }
 };
 
+const forgotPassword = async (req, res, next) => {
+  try {
+    const result = await requestPasswordReset(req.body);
+
+    res.json({
+      success: true,
+      message: result.message,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const verifyOtp = async (req, res, next) => {
+  try {
+    const result = await verifyPasswordResetOtp(req.body);
+
+    res.json({
+      success: true,
+      message: result.message,
+      data: {
+        resetToken: result.resetToken,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const resetUserPassword = async (req, res, next) => {
+  try {
+    const result = await resetPassword(req.body);
+
+    res.json({
+      success: true,
+      message: result.message,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const logout = async (req, res, next) => {
   try {
     if (!req.headers.authorization || !req.headers.authorization.startsWith('Bearer ')) {
@@ -58,6 +106,9 @@ module.exports = {
   register,
   login,
   logout,
+  forgotPassword,
+  verifyOtp,
+  resetUserPassword,
   registerValidationRules,
   loginValidationRules
 };
